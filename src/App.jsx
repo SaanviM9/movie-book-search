@@ -30,11 +30,22 @@ function App() {
         setResults(data.results || [])
       } else {
         // Google Books API - Books
-        const response = await fetch(
-          `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(searchQuery)}&maxResults=12`
-        )
-        const data = await response.json()
-        setResults(data.items || [])
+        try {
+          const response = await fetch(
+            `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(searchQuery)}&maxResults=12`
+          )
+          if (!response.ok) {
+            throw new Error('Books API error')
+          }
+          const data = await response.json()
+          const books = data.items || []
+          console.log('Books found:', books.length)
+          setResults(books)
+        } catch (bookErr) {
+          console.error('Book search error:', bookErr)
+          setError('Could not fetch books. Try again!')
+          setResults([])
+        }
       }
     } catch (err) {
       setError('Failed to fetch results. Please try again.')
